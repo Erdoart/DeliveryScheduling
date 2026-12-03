@@ -808,4 +808,5 @@ class trappist_schedule:
         return np.concatenate((np.array(x[:24]), np.array(schedule)))
 
 
-udp = trappist_schedule()
+if __name__ == "__main__":
+    udp = trappist_schedule(path="data/candidates.txt")
