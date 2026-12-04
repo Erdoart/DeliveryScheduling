@@ -1,98 +1,76 @@
 
 from src.data_loader import load_candidates, get_all_opportunities
+from src.greedy import (
+    create_station_windows,
+    find_available_opportunities,
+    run_greedy,
+    validate_greedy_solution,
+    create_chromosome
+)
+from src.evaluator import trappist_schedule
+
 
 def main():
+    #Leximi i dataset-it
     candidates = load_candidates()
+    all_opportunities = get_all_opportunities(candidates)
 
     print("Dataset u lexua me sukses!")
-    print("Numri i asteroidëve:", len(candidates))
+    print("Numri i asteroideve:", len(candidates))
+    print("Numri i mundesive:", len(all_opportunities))
 
-    # Shfaqim mundësitë e asteroidit të parë
-    asteroid = candidates["1"]
-
-    print("\nMundësitë për asteroidin 1:")
-
-    for station_id, opportunities in asteroid.items():
-        print(f"Stacioni {station_id}: {len(opportunities)} mundësi")
-
-    
-    total_pairs = 0
-    available_pairs = 0
-    total_opportunities = 0
-
-    for asteroid_id, stations in candidates.items():
-        for station_id, opportunities in stations.items():
-            total_pairs += 1
-
-            if len(opportunities) > 0:
-                available_pairs += 1
-
-            total_opportunities += len(opportunities)
-
-    print("\nAnaliza e dataset-it:")
-    print("Çifte asteroid-stacion:", total_pairs)
-    print("Çifte me mundësi:", available_pairs)
-    print("Mundësi transportimi gjithsej:", total_opportunities)
-    
-    
-    print("\nShembull i nje mundesie reale:")
-
-    opportunities = candidates["1"]["1"]
-
-    for index, opportunity in enumerate(opportunities, start=1):
-        arrival_time, material_a, material_b, material_c = opportunity
-
-        print(f"\nMundesia {index}:")
-        print("Koha e arritjes:", arrival_time)
-        print("Materiali A:", material_a)
-        print("Materiali B:", material_b)
-        print("Materiali C:", material_c)
-    
-        all_opportunities = get_all_opportunities(candidates)
-
-    print("\nNumri i mundesive:", len(all_opportunities))
-
-    print("\nTri mundesite e para:")
-    for opportunity in all_opportunities[:3]:
-        print(opportunity)
-
-    
-    print("\nMundësitë sipas stacioneve:")
-
-    for station_id in range(1, 13):
-        station_opportunities = [
-            item for item in all_opportunities
-            if item["station_id"] == station_id
-        ]
-
-        print(
-            f"Stacioni {station_id}: "
-            f"{len(station_opportunities)} mundësi"
-        )
-
-    print("\nAnaliza e kohëve të arritjes sipas stacioneve:")
-
-    for station_id in range(1, 13):
-        times = [
-            item["arrival_time"]
-            for item in all_opportunities
-            if item["station_id"] == station_id
-        ]
-
-        print(
-            f"Stacioni {station_id}: "
-            f"Arritja më e hershme: {min(times)}, "
-            f"Arritja më e vonshme: {max(times)}"
-        )
-    
-    if __name__ == "__main__":
+    #Krijimi i intervaleve kohore
     windows = create_station_windows()
 
-    for station_id, window in enumerate(windows, start=1):
-        print(
-            f"Stacioni {station_id}: "
-            f{window[0]:.2f} - {window[1]:.2f}"
-        )
+    #Filtrimi i mundesive
+    available = find_available_opportunities(
+        windows,
+        all_opportunities
+    )
+
+    #Ekzekutimi i Greedy
+    selected, final_totals = run_greedy(available)
+
+    #Llogaritja e Fitness
+    all_materials = [
+        amount
+        for materials in final_totals.values()
+        for amount in materials.values()
+    ]
+
+    fitness = min(all_materials)
+
+    print("\nREZULTATET E GREEDY")
+    print("Asteroide te caktuar:", len(selected))
+    print("Asteroide te pacaktuar:", len(candidates) - len(selected))
+    print("Fitness:", fitness)
+
+    #Validimi i zgjidhjes
+    errors = validate_greedy_solution(selected, windows)
+
+    if errors:
+        print("\nGabime ne zgjidhje:")
+        for error in errors:
+            print(error)
+        return
+
+    print("\nValidimi kaloi me sukses!")
+
+    #Krijimi i kromozomit
+    chromosome = create_chromosome(selected, windows)
+
+    print("Gjatësia e kromozomit:", len(chromosome))
+
+    #uKontrolli me ESA Evaluator
+    evaluator = trappist_schedule(path="data/candidates.txt")
+    result = evaluator.fitness(chromosome)
+
+    print("\nREZULTATI NGA ESA EVALUATOR")
+    print("Fitness:", result[0])
+    print("Equality constraint 1:", result[1])
+    print("Equality constraint 2:", result[2])
+    print("Inequality constraint 1:", result[3])
+    print("Inequality constraint 2:", result[4])
 
 
 if __name__ == "__main__":

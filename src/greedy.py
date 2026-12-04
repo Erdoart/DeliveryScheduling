@@ -1,5 +1,4 @@
-from data_loader import load_candidates, get_all_opportunities
-from evaluator import trappist_schedule
+from .data_loader import load_candidates, get_all_opportunities
 
 def create_station_windows(n_stations=12, start_time=0, end_time=80, gap=1):
     windows = []
@@ -336,13 +335,3 @@ if __name__ == "__main__":
     print("ID-te jane nga 1 deri ne 340:",
           sorted(asteroid_ids) == list(range(1, 341)))
     # Testimi me evaluator-in zyrtar te ESA-s
-udp = trappist_schedule(path="data/candidates.txt")
-
-result = udp.fitness(chromosome)
-
-print("\nREZULTATI NGA ESA EVALUATOR")
-print("Fitness:", result[0])
-print("Equality constraint 1:", result[1])
-print("Equality constraint 2:", result[2])
-print("Inequality constraint 1:", result[3])
-print("Inequality constraint 2:", result[4])
