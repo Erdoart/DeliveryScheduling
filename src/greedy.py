@@ -140,15 +140,14 @@ def run_greedy(available):
 
     return selected_opportunities, totals
 
-def create_chromosome(selected_opportunities, windows):
+def create_chromosome(selected_opportunities, windows, asteroid_ids):
     chromosome = []
 
-    # 1. Shtojme intervalet kohore te 12 stacioneve
+    #Shtojme intervalet kohore
     for start, end in windows:
-        chromosome.append(start)
-        chromosome.append(end)
+        chromosome.extend([start, end])
 
-    # 2. Krijojme nje dictionary per asteroidet e caktuar
+    #Ruajme caktimet e asteroideve
     assignments = {}
 
     for opportunity in selected_opportunities:
@@ -159,14 +158,12 @@ def create_chromosome(selected_opportunities, windows):
             opportunity["opportunity_id"]
         )
 
-    # 3. Shtojme nga nje treshe per secilin asteroid
-    for asteroid_id in range(1, 341):
+    #Shtojme nga nje treshe per secilin asteroid
+    for asteroid_id in asteroid_ids:
 
-        if asteroid_id in assignments:
-            station_id, opportunity_id = assignments[asteroid_id]
-        else:
-            station_id = 0
-            opportunity_id = 0
+        station_id, opportunity_id = assignments.get(
+            asteroid_id, (0, 0)
+        )
 
         chromosome.extend([
             asteroid_id,
@@ -317,7 +314,13 @@ if __name__ == "__main__":
     else:
         print("Te gjitha kontrollet kaluan me sukses!")
    
-    chromosome = create_chromosome(selected, windows)
+    asteroid_ids = [int(asteroid_id) for asteroid_id in candidates.keys()]
+
+    chromosome = create_chromosome(
+    selected,
+    windows,
+    asteroid_ids
+   )
 
     print("\nTESTIMI I CHROMOSOME")
     print("Numri total i vlerave:", len(chromosome))
