@@ -14,32 +14,40 @@ improved = pd.read_csv(
 multi_start = pd.read_csv(
     "experiments/results/multi_start_benchmark.csv"
 )
+simulated_annealing = pd.read_csv(
+    "experiments/results/simulated_annealing_benchmark.csv"
+)
 
 #Llogaritja e rezultateve
-names = ["Greedy", "Improved Greedy", "Multi-Start"]
-
+names = ["Greedy", "Improved Greedy", "Multi-Start", "Simulated Annealing"]
 average_times = [
     greedy["Time (ms)"].mean(),
     improved["Time (ms)"].mean(),
-    multi_start["Time (ms)"].mean()
+    multi_start["Time (ms)"].mean(),
+    simulated_annealing["execution_time"].mean() * 1000
+
 ]
 
 best_fitness = [
     2.210996,
     improved["Fitness"].max(),
-    multi_start["Fitness"].max()
+    multi_start["Fitness"].max(),
+    simulated_annealing["fitness"].max()
 ]
 
 average_fitness = [
     2.210996,
     improved["Fitness"].mean(),
-    multi_start["Fitness"].mean()
+    multi_start["Fitness"].mean(),
+    simulated_annealing["fitness"].mean()
 ]
 
 #Grafiku i kohes mesatare
 plt.figure(figsize=(9, 5))
 
 plt.bar(names, average_times)
+for i, value in enumerate(average_times):
+    plt.text(i, value + 500, f"{value:.2f}", ha="center")
 
 plt.title("Krahasimi i kohes mesatare te ekzekutimit")
 plt.ylabel("Koha (ms)")
@@ -70,6 +78,8 @@ plt.show()
 plt.figure(figsize=(9, 5))
 
 plt.bar(names, average_fitness)
+for i, value in enumerate(average_fitness):
+    plt.text(i, value + 0.05, f"{value:.2f}", ha="center")
 
 plt.title("Krahasimi i fitness-it mesatar")
 plt.ylabel("Fitness")
