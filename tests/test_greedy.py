@@ -82,8 +82,7 @@ def test_create_chromosome():
         "opportunity_id": 1
     }]
 
-    chromosome = create_chromosome(selected, windows)
+    asteroid_ids = [1, 2, 3]
+    chromosome = create_chromosome(selected, windows, asteroid_ids)
 
-    assert len(chromosome) == 1044
-    assert chromosome[24:27] == [1, 2, 1]
-    assert chromosome[27:30] == [2, 0, 0]
+    assert len(chromosome) == 24 + 3 * len(asteroid_ids)

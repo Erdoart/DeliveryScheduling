@@ -11,9 +11,17 @@ from src.greedy import (
 )
 from src.simulated_annealing import run_simulated_annealing
 
+from src.evaluator import trappist_schedule
 
 def run_sa_experiment(all_opportunities, windows, seeds):
     results = []
+
+    evaluator = trappist_schedule(path="data/candidates.txt")
+
+    asteroid_ids = [
+        int(asteroid_id)
+        for asteroid_id in load_candidates().keys()
+    ]
 
     best_fitness = float("-inf")
     best_solution = None
@@ -40,6 +48,26 @@ def run_sa_experiment(all_opportunities, windows, seeds):
         ]
 
         fitness = min(materials)
+
+        chromosome = create_chromosome(
+            selected,
+            sa_windows,
+            asteroid_ids
+        )
+
+        evaluator_result = evaluator.fitness(chromosome)
+
+        feasible = (
+            evaluator_result[1] == 0
+            and evaluator_result[2] == 0
+            and evaluator_result[3] <= 0
+            and evaluator_result[4] <= 0
+        )
+
+        if not feasible:
+            raise ValueError(
+                f"Zgjidhja me seed {seed} nuk eshte valide!"
+            )
 
         if fitness > best_fitness:
             best_fitness = fitness

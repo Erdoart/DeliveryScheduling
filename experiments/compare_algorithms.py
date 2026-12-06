@@ -63,6 +63,8 @@ plt.show()
 plt.figure(figsize=(9, 5))
 
 plt.bar(names, best_fitness)
+for i, value in enumerate(best_fitness):
+    plt.text(i, value + 0.05, f"{value:.2f}", ha="center")
 
 plt.title("Krahasimi i fitness-it me te mire")
 plt.ylabel("Fitness")

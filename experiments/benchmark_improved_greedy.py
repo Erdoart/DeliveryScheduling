@@ -24,6 +24,7 @@ def benchmark(repetitions=30):
 
     candidates = load_candidates()
     opportunities = get_all_opportunities(candidates)
+    asteroid_ids = [int(asteroid_id) for asteroid_id in candidates.keys()]
 
     windows = create_station_windows()
     available = find_available_opportunities(
@@ -60,7 +61,11 @@ def benchmark(repetitions=30):
         # Validimi i zgjidhjes
         errors = validate_greedy_solution(selected, windows)
 
-        chromosome = create_chromosome(selected, windows)
+        chromosome = create_chromosome(
+           selected,
+           windows,
+          asteroid_ids
+        )
         evaluator_result = evaluator.fitness(chromosome)
 
         feasible = (

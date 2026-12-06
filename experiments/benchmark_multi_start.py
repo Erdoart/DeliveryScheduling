@@ -6,7 +6,8 @@ from src.data_loader import load_candidates, get_all_opportunities
 from src.greedy import (
     create_station_windows,
     find_available_opportunities,
-    validate_greedy_solution
+    validate_greedy_solution,
+    create_chromosome
 )
 from src.multi_start_greedy import run_multi_start
 from src.evaluator import trappist_schedule
@@ -15,6 +16,7 @@ from src.evaluator import trappist_schedule
 def main():
     candidates = load_candidates()
     opportunities = get_all_opportunities(candidates)
+    asteroid_ids = [int(asteroid_id) for asteroid_id in candidates.keys()]
 
     windows = create_station_windows()
     available = find_available_opportunities(
@@ -42,20 +44,26 @@ def main():
 
         errors = validate_greedy_solution(selected, windows)
 
-        chromosome = None
-        if not errors:
-            from src.greedy import create_chromosome
-            chromosome = create_chromosome(selected, windows)
-
         if errors:
             print("Gabim ne validim:", errors)
             return
 
+        chromosome = create_chromosome(selected, windows, asteroid_ids)
+
         evaluator_result = evaluator.fitness(chromosome)
 
-        if any(value != 0 for value in evaluator_result[1:]):
+        feasible = (
+            evaluator_result[1] == 0
+            and evaluator_result[2] == 0
+            and evaluator_result[3] <= 0
+            and evaluator_result[4] <= 0
+        )
+
+        if not feasible:
             print("ESA Evaluator zbuloi kufizime te paplotesuara!")
+            print("Rezultati i evaluator:", evaluator_result)
             return
+      
 
         results.append({
             "Execution": execution,

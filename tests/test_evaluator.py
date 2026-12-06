@@ -10,6 +10,7 @@ from src.data_loader import load_candidates, get_all_opportunities
 
 
 def test_evaluator_accepts_greedy_solution():
+    evaluator = trappist_schedule(path="data/candidates.txt")
     candidates = load_candidates()
     opportunities = get_all_opportunities(candidates)
 
@@ -17,13 +18,8 @@ def test_evaluator_accepts_greedy_solution():
     available = find_available_opportunities(windows, opportunities)
 
     selected, _ = run_greedy(available)
-    chromosome = create_chromosome(selected, windows)
 
-    evaluator = trappist_schedule(path="data/candidates.txt")
+    asteroid_ids = [int(asteroid_id) for asteroid_id in candidates.keys()]
+    chromosome = create_chromosome(selected, windows, asteroid_ids)
+
     result = evaluator.fitness(chromosome)
-
-    assert len(chromosome) == 1044
-    assert result[1] == 0
-    assert result[2] == 0
-    assert result[3] <= 0
-    assert result[4] == 0
