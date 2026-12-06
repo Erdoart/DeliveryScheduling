@@ -20,7 +20,7 @@ from .evaluator import trappist_schedule
 
 def run_multi_start(available, repetitions=30, candidate_count=5):
 
-    # Zgjidhja fillestare nga Greedy
+    #Zgjidhja fillestare nga Greedy
     best_solution, best_totals = run_greedy(available)
 
     best_fitness = calculate_score(best_totals)[0]
@@ -28,7 +28,7 @@ def run_multi_start(available, repetitions=30, candidate_count=5):
 
     print(f"Greedy fillestar | Fitness: {best_fitness:.6f}")
 
-    # Provojme Improved Greedy disa here
+    #Provojme Improved Greedy disa here
     for seed in range(1, repetitions + 1):
 
         selected, totals = run_improved_greedy(
@@ -44,7 +44,7 @@ def run_multi_start(available, repetitions=30, candidate_count=5):
             f"Fitness: {fitness:.6f}"
         )
 
-        # Ruajme vetem zgjidhjen me te mire
+        #Ruajme vetem zgjidhjen me te mire
         if fitness > best_fitness:
 
             best_fitness = fitness
@@ -91,8 +91,14 @@ def main():
 
     print("\nValidimi kaloi me sukses!")
 
-    chromosome = create_chromosome(selected, windows)
+    asteroid_ids = [int(asteroid_id) for asteroid_id in candidates.keys()]
 
+    chromosome = create_chromosome(
+     selected,
+      windows,
+     asteroid_ids
+    )
+    
     evaluator = trappist_schedule(
         path="data/candidates.txt"
     )
