@@ -8,6 +8,117 @@ from src.greedy import (
     create_chromosome
 )
 from src.evaluator import trappist_schedule
+import json
+
+def display_solution(selected, windows, totals):
+    print("\n" + "=" * 95)
+    print("                 FINAL DELIVERY SCHEDULE")
+    print("=" * 95)
+
+    print(f"\nTotal assigned asteroids: {len(selected)}")
+
+    print("\nSTATION SUMMARY")
+    print("-" * 95)
+    print(
+        f"{'Station':<12}"
+        f"{'Start':<12}"
+        f"{'End':<12}"
+        f"{'Asteroids':<12}"
+        f"{'Material A':<14}"
+        f"{'Material B':<14}"
+        f"{'Material C':<14}"
+    )
+
+    for i, (start, end) in enumerate(windows, start=1):
+        station_asteroids = [
+            item for item in selected
+            if item["station_id"] == i
+        ]
+
+        materials = totals[i]
+
+        print(
+            f"{i:<12}"
+            f"{start:<12.2f}"
+            f"{end:<12.2f}"
+            f"{len(station_asteroids):<12}"
+            f"{materials['A']:<14.3f}"
+            f"{materials['B']:<14.3f}"
+            f"{materials['C']:<14.3f}"
+        )
+
+    print("\nASTEROID ASSIGNMENTS")
+    print("-" * 95)
+
+    for i in range(1, len(windows) + 1):
+        station_asteroids = [
+            item for item in selected
+            if item["station_id"] == i
+        ]
+
+        print(f"\nSTATION {i}")
+        print(
+            f"{'Asteroid ID':<16}"
+            f"{'Opportunity ID':<18}"
+            f"{'Arrival Time':<16}"
+            f"{'Material A':<14}"
+            f"{'Material B':<14}"
+            f"{'Material C':<14}"
+        )
+
+        for item in sorted(
+            station_asteroids,
+            key=lambda x: x["arrival_time"]
+        ):
+            print(
+                f"{item['asteroid_id']:<16}"
+                f"{item['opportunity_id']:<18}"
+                f"{item['arrival_time']:<16.3f}"
+                f"{item['material_a']:<14.3f}"
+                f"{item['material_b']:<14.3f}"
+                f"{item['material_c']:<14.3f}"
+            )
+
+
+
+def save_solution(selected, windows, totals, fitness, evaluator_result):
+    solution = {
+        "algorithm": "Simulated Annealing",
+        "seed": 6,
+        "fitness": fitness,
+        "assigned_asteroids": len(selected),
+        "unassigned_asteroids": 340 - len(selected),
+        "station_windows": [],
+        "station_totals": {},
+        "assignments": selected,
+        "esa_validation": {
+            "fitness": evaluator_result[0],
+            "equality_constraint_1": evaluator_result[1],
+            "equality_constraint_2": evaluator_result[2],
+            "inequality_constraint_1": evaluator_result[3],
+            "inequality_constraint_2": evaluator_result[4]
+        }
+    }
+
+    for i, (start, end) in enumerate(windows, start=1):
+        solution["station_windows"].append({
+            "station_id": i,
+            "start": start,
+            "end": end
+        })
+
+        solution["station_totals"][str(i)] = totals[i]
+
+    with open("best_solution.json", "w", encoding="utf-8") as file:
+       json.dump(
+         solution,
+         file,
+         indent=4,
+          ensure_ascii=False,
+         default=float
+        )
+
+    print("\nZgjidhja me e mire u ruajt ne best_solution.json")
 
 
 def main():
@@ -89,7 +200,7 @@ def main():
         initial_temperature=1.0,
         cooling_rate=0.995,
         iterations=5000,
-        seed=42
+        seed=6
     )
 
     # Llogaritja e fitness-it
@@ -135,6 +246,11 @@ def main():
 
     # Kontrolli me ESA Evaluator
     sa_result = evaluator.fitness(sa_chromosome)
+    display_solution(
+      sa_selected,
+      sa_windows,
+      sa_totals
+    )
 
     print("\nREZULTATI NGA ESA EVALUATOR - SIMULATED ANNEALING")
     print("Fitness:", sa_result[0])
@@ -142,6 +258,25 @@ def main():
     print("Equality constraint 2:", sa_result[2])
     print("Inequality constraint 1:", sa_result[3])
     print("Inequality constraint 2:", sa_result[4])
+
+    # Kontrolli final i validitetit
+    feasible = (
+     sa_result[1] == 0
+     and sa_result[2] == 0
+     and sa_result[3] <= 0
+     and sa_result[4] <= 0
+    )
+
+    if feasible:
+      save_solution(
+          sa_selected,
+         sa_windows,
+         sa_totals,
+         sa_fitness,
+         sa_result
+        )
+    else:
+     print("\nGabim: Zgjidhja nuk eshte valide dhe nuk u ruajt!")
 
 
 if __name__ == "__main__":
