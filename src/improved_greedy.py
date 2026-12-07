@@ -147,10 +147,18 @@ def main():
             print(error)
         return
 
-    print("\nValidimi kaloi me sukses!")
+    # Krijimi i listes se ID-ve te asteroideve
+    asteroid_ids = [
+        int(asteroid_id)
+        for asteroid_id in candidates.keys()
+    ]
 
-    #Krijimi i kromozomit
-    chromosome = create_chromosome(selected, windows)
+    # Krijimi i kromozomit
+    chromosome = create_chromosome(
+        selected,
+        windows,
+        asteroid_ids
+    )
 
     print("Gjatesia e kromozomit:", len(chromosome))
 

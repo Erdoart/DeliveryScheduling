@@ -1,5 +1,5 @@
 from .data_loader import load_candidates, get_all_opportunities
-
+from .evaluator import trappist_schedule
 def create_station_windows(n_stations=12, start_time=0, end_time=80, gap=1):
     windows = []
 
@@ -218,9 +218,9 @@ if __name__ == "__main__":
     for station_id, window in enumerate(windows, start=1):
         print(
            f"Stacioni {station_id}: {window[0]:.2f} - {window[1]:.2f}"
-        )    
-    
-        candidates = load_candidates()
+        )
+
+    candidates = load_candidates()
     all_opportunities = get_all_opportunities(candidates)
 
     available = find_available_opportunities(
@@ -243,7 +243,7 @@ if __name__ == "__main__":
     for station_id, materials in totals.items():
         print(f"Stacioni {station_id}: {materials}")
 
-        test_opportunity = all_opportunities[0]
+    test_opportunity = all_opportunities[0]
 
     add_asteroid_materials(totals, test_opportunity)
 
@@ -317,10 +317,21 @@ if __name__ == "__main__":
     asteroid_ids = [int(asteroid_id) for asteroid_id in candidates.keys()]
 
     chromosome = create_chromosome(
-    selected,
-    windows,
-    asteroid_ids
-   )
+        selected,
+        windows,
+        asteroid_ids
+    )
+
+    evaluator = trappist_schedule(path="data/candidates.txt")
+    result = evaluator.fitness(chromosome)
+
+    print("\nREZULTATI NGA ESA EVALUATOR")
+    print("Fitness:", result[0])
+    print("Equality constraint 1:", result[1])
+    print("Equality constraint 2:", result[2])
+    print("Inequality constraint 1:", result[3])
+    print("Inequality constraint 2:", result[4])
+
 
     print("\nTESTIMI I CHROMOSOME")
     print("Numri total i vlerave:", len(chromosome))
