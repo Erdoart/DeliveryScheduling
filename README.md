@@ -9,7 +9,7 @@ The objective is to develop and compare different algorithms for scheduling aste
 The project was developed as part of the **Design and Analysis of Algorithms** course.
 
 Official challenge:
-https://optimize.esa.int/challenge/spoc-delivery-scheduling/About
+https://optimize.esa.int/challenge/spoc-delivery-scheduling/p/delivery-scheduling?utm_source=chatgpt.com
 
 ## 1. Problem Description
 
@@ -33,8 +33,10 @@ Since there are 12 stations and 3 materials, the objective considers 36 material
 
 The schedule must satisfy the constraints defined by the official ESA evaluator, including:
 
-- Every asteroid must be represented in the solution.
-- Each assignment must correspond to a valid asteroid, station, and delivery opportunity.
+Every asteroid must be represented exactly once in the solution.
+Asteroids that are not selected for delivery are represented
+with station_id = 0.- Each assignment must correspond to a valid asteroid, station, and delivery opportunity.
+
 - Station operating windows must remain within the 80-day planning horizon.
 - Consecutive station operating windows must respect the required minimum gap.
 - Every assigned asteroid must arrive within the operating window of its assigned station.
