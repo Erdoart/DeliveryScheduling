@@ -1,2 +1,5 @@
-numpy 
+
+numpy
 matplotlib
+pandas
+pytest

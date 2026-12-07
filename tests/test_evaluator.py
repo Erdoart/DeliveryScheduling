@@ -1,11 +1,11 @@
 
 from src.evaluator import trappist_schedule
 from src.greedy import (
-    create_station_windows,
-    find_available_opportunities,
-    run_greedy,
-    create_chromosome
-)
+     create_station_windows,
+     find_available_opportunities,
+     run_greedy,
+     create_chromosome
+    )
 from src.data_loader import load_candidates, get_all_opportunities
 
 
@@ -23,3 +23,8 @@ def test_evaluator_accepts_greedy_solution():
     chromosome = create_chromosome(selected, windows, asteroid_ids)
 
     result = evaluator.fitness(chromosome)
+    assert result[1] == 0
+    assert result[2] == 0
+    assert result[3] <= 0
+    assert result[4] <= 0
+ 

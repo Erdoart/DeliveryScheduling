@@ -35,7 +35,7 @@ The schedule must satisfy the constraints defined by the official ESA evaluator,
 
 - Every asteroid must be represented exactly once in the solution.
 - Asteroids that are not selected for delivery are represented with `station_id = 0`.
-- Each assignment must correspond to a valid asteroid, station, and delivery opportunity.y.
+- Each assignment must correspond to a valid asteroid, station, and delivery opportunity.
 
 - Station operating windows must remain within the 80-day planning horizon.
 - Consecutive station operating windows must respect the required minimum gap.
@@ -73,7 +73,7 @@ The purpose is to increase the probability of finding a better solution through 
 
 Simulated Annealing is a metaheuristic optimization algorithm inspired by the physical annealing process.
 
-It explores neighboring solutions by modifying asteroid assignments and station operating windows.
+It explores neighboring solutions by modifying asteroid-to-station assignments, delivery opportunities, and station operating windows. This allows the algorithm to optimize both the distribution of asteroids among stations and the timing of station operations.
 
 Unlike Greedy algorithms, Simulated Annealing can sometimes accept a worse solution with a certain probability. This allows it to explore different regions of the search space and potentially escape local optima.
 
@@ -223,6 +223,10 @@ To execute the main program:
 python main.py
 ```
 
+On Windows, you can also use:
+
+py main.py
+
 The program runs the configured Simulated Annealing algorithm, evaluates the generated solution using the ESA evaluator, and saves the best feasible solution in:
 
 ```text
@@ -276,6 +280,10 @@ To execute the automated test suite:
 ```bash
 pytest
 ```
+
+On Windows, you can also run:
+
+py -m pytest
 
 The latest recorded test result:
 
