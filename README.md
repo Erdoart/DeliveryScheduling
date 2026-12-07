@@ -33,9 +33,9 @@ Since there are 12 stations and 3 materials, the objective considers 36 material
 
 The schedule must satisfy the constraints defined by the official ESA evaluator, including:
 
-Every asteroid must be represented exactly once in the solution.
-Asteroids that are not selected for delivery are represented
-with station_id = 0.- Each assignment must correspond to a valid asteroid, station, and delivery opportunity.
+- Every asteroid must be represented exactly once in the solution.
+- Asteroids that are not selected for delivery are represented with `station_id = 0`.
+- Each assignment must correspond to a valid asteroid, station, and delivery opportunity.y.
 
 - Station operating windows must remain within the 80-day planning horizon.
 - Consecutive station operating windows must respect the required minimum gap.
