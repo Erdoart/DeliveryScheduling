@@ -126,19 +126,21 @@ def generate_neighbor_windows(windows, rng=None):
 
 def validate_windows(windows):
 
-    # Kontrollojme kufijte kohore
     for start, end in windows:
 
-        if start < 0 or end > 80:
+        if (
+            not math.isfinite(start)
+            or not math.isfinite(end)
+            or start < 0
+            or end > 80
+        ):
             return False
 
         if start >= end:
             return False
 
-    # Rendisim intervalet sipas kohes se fillimit
     sorted_windows = sorted(windows)
 
-    # Kontrollojme hapesiren minimale prej 1 dite
     for i in range(len(sorted_windows) - 1):
 
         current_end = sorted_windows[i][1]
@@ -231,6 +233,9 @@ def accept_solution(
     #Nese zgjidhja e re eshte me e mire
     if new_fitness >= current_fitness:
         return True
+
+    if temperature <=0:
+        return False
 
     #Nese eshte me e dobet, llogarisim probabilitetin
     difference = new_fitness - current_fitness

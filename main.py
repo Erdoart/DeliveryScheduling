@@ -81,13 +81,12 @@ def display_solution(selected, windows, totals):
 
 
 
-def save_solution(selected, windows, totals, fitness, evaluator_result):
+def save_solution(selected, windows, totals, fitness, evaluator_result, seed, total_asteroids):
     solution = {
-        "algorithm": "Simulated Annealing",
-        "seed": 6,
+        "seed": seed,
         "fitness": fitness,
         "assigned_asteroids": len(selected),
-        "unassigned_asteroids": 340 - len(selected),
+        "unassigned_asteroids": total_asteroids - len(selected),
         "station_windows": [],
         "station_totals": {},
         "assignments": selected,
@@ -260,24 +259,27 @@ def main():
     print("Inequality constraint 2:", sa_result[4])
 
     # Kontrolli final i validitetit
+    tolerance = 1e-9
+
     feasible = (
-     sa_result[1] == 0
-     and sa_result[2] == 0
-     and sa_result[3] <= 0
-     and sa_result[4] <= 0
+        abs(sa_result[1]) <= tolerance
+        and abs(sa_result[2]) <= tolerance
+        and sa_result[3] <= tolerance
+        and sa_result[4] <= tolerance
     )
 
     if feasible:
-      save_solution(
-          sa_selected,
-         sa_windows,
-         sa_totals,
-         sa_fitness,
-         sa_result
+        save_solution(
+            sa_selected,
+            sa_windows,
+            sa_totals,
+            sa_fitness,
+            sa_result,
+            seed=6,
+            total_asteroids=len(candidates)
         )
     else:
-     print("\nGabim: Zgjidhja nuk eshte valide dhe nuk u ruajt!")
-
+        print("\nGabim: Zgjidhja nuk eshte valide dhe nuk u ruajt!")
 
 if __name__ == "__main__":
     main()

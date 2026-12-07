@@ -1,5 +1,4 @@
 {
-    "algorithm": "Simulated Annealing",
     "seed": 6,
     "fitness": 5.1764589999999995,
     "assigned_asteroids": 281,

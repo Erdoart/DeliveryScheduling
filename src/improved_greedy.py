@@ -62,8 +62,9 @@ def choose_candidate(
 
     best_candidates = candidates[:candidate_count]
 
-    return rng.choice(best_candidates)[1]
+    selected_candidate = best_candidates[0][1]
 
+    return selected_candidate
 
 
 

@@ -18,12 +18,15 @@ from .evaluator import trappist_schedule
 
 
 
-def run_multi_start(available, repetitions=30, candidate_count=5):
-
+def run_multi_start(available, windows, repetitions=30, candidate_count=5):
     #Zgjidhja fillestare nga Greedy
     best_solution, best_totals = run_greedy(available)
 
     best_fitness = calculate_score(best_totals)[0]
+    errors = validate_greedy_solution(best_solution, windows)
+
+    if errors:
+      raise ValueError(f"Greedy fillestar nuk eshte valid: {errors}")
     best_seed = "Greedy"
 
     print(f"Greedy fillestar | Fitness: {best_fitness:.6f}")
@@ -31,26 +34,33 @@ def run_multi_start(available, repetitions=30, candidate_count=5):
     #Provojme Improved Greedy disa here
     for seed in range(1, repetitions + 1):
 
-        selected, totals = run_improved_greedy(
-            available,
-            candidate_count=candidate_count,
-            seed=seed
+      selected, totals = run_improved_greedy(
+         available,
+         candidate_count=candidate_count,
+         seed=seed
         )
 
-        fitness = calculate_score(totals)[0]
-
-        print(
-            f"Ekzekutimi {seed:02d} | "
-            f"Fitness: {fitness:.6f}"
+      errors = validate_greedy_solution(
+         selected,
+         windows
         )
 
-        #Ruajme vetem zgjidhjen me te mire
-        if fitness > best_fitness:
+      if errors:
+         print(f"Seed {seed} nuk kaloi validimin.")
+         continue
 
-            best_fitness = fitness
-            best_solution = selected
-            best_totals = totals
-            best_seed = seed
+      fitness = calculate_score(totals)[0]
+
+      print(
+          f"Ekzekutimi {seed:02d} | "
+          f"Fitness: {fitness:.6f}"
+      )
+
+      if fitness > best_fitness:
+          best_fitness = fitness
+          best_solution = selected
+          best_totals = totals
+          best_seed = seed
 
     return best_solution, best_totals, best_fitness, best_seed
 
@@ -71,6 +81,7 @@ def main():
 
     selected, totals, fitness, seed = run_multi_start(
         available,
+        windows,
         repetitions=30,
         candidate_count=5
     )

@@ -173,9 +173,10 @@ DeliveryScheduling/
 │   └── simulated_annealing.py
 │
 ├── tests/
-│   ├── test_data_loader.py
-│   ├── test_evaluator.py
-│   └── test_greedy.py
+│      ├── test_data_loader.py
+│      ├── test_evaluator.py
+│      ├── test_greedy.py
+│      └── test_simulated_annealing.py
 │
 ├── best_solution.json
 ├── main.py
@@ -287,11 +288,7 @@ py -m pytest
 
 The latest recorded test result:
 
-```text
-9 passed
-```
-
-All nine tests passed successfully during the latest recorded test execution.
+12 passed
 
 ## 11. Conclusion
 
